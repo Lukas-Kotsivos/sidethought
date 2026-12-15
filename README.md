@@ -11,6 +11,8 @@ with you, and in the pauses it goes back over answers you marked as wrong and
 works out better ones. As soon as you write again, the background work stops
 and you get the model's full attention.
 
+sidethought is run by an independent researcher and privately funded. There is no company or institution behind it.
+
 Works with an unmodified `llama-server` from [llama.cpp](https://github.com/ggml-org/llama.cpp).
 Pure Python, no dependencies.
 

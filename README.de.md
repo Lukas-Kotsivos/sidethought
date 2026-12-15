@@ -11,6 +11,8 @@ Es unterhält sich mit dir, und in den Pausen geht es Antworten noch einmal durc
 die du als falsch markiert hast, und erarbeitet bessere. Sobald du wieder
 schreibst, hört die Hintergrundarbeit auf und das Modell ist ganz bei dir.
 
+sidethought wird von einem unabhängigen Forscher betrieben und privat finanziert. Dahinter stehen kein Unternehmen und keine Einrichtung.
+
 Läuft mit einem unveränderten `llama-server` aus [llama.cpp](https://github.com/ggml-org/llama.cpp).
 Reines Python ohne zusätzliche Pakete.
 
