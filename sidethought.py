@@ -68,12 +68,12 @@ class SimBackend:
             done = self._toks(resume)
             p = self._toks(prompt) + done
             old = self.cache.get(slot, [])
-            common = 0
+            shared_len = 0
             for a, b in zip(old, p):
                 if a != b:
                     break
-                common += 1
-            new = len(p) - common
+                shared_len += 1
+            new = len(p) - shared_len
             for _ in range(0, new, 16):           # prefill in batches of 16 tokens
                 async with self.compute:
                     await asyncio.sleep(min(16, new) * self.prefill_s)
@@ -156,24 +156,24 @@ class LlamaServerBackend:
 
     def check_plan(self, plan: MemoryPlan) -> list[str]:
         """Compare a running server with the plan. Returns warnings (empty = fine)."""
-        warn = []
+        notes = []
         try:
             props = self._get("/props")
         except Exception as e:  # noqa: BLE001
             return [f"could not read /props: {e}"]
         total = props.get("total_slots")
         if total is not None and total < 2:
-            warn.append(f"server has {total} slot(s), sidethought needs 2 (start with --parallel 2)")
+            notes.append(f"server has {total} slot(s), sidethought needs 2 (start with --parallel 2)")
         elif total is not None and total != plan.slots:
-            warn.append(f"server has {total} slots, plan says {plan.slots}")
+            notes.append(f"server has {total} slots, plan says {plan.slots}")
         try:
             slots = self._get("/slots")
             sizes = sorted({sl.get("n_ctx") for sl in slots if sl.get("n_ctx")})
             if sizes and min(sizes) < plan.ctx_per_slot:
-                warn.append(f"slot size {min(sizes)} tokens is smaller than plan ({plan.ctx_per_slot})")
+                notes.append(f"slot size {min(sizes)} tokens is smaller than plan ({plan.ctx_per_slot})")
         except Exception:  # noqa: BLE001  /slots can be disabled with --no-slots
             pass
-        return warn
+        return notes
 
     def _post(self, path, payload):
         req = urllib.request.Request(self.url + path, json.dumps(payload).encode(),
@@ -198,7 +198,7 @@ class LlamaServerBackend:
         payload = {"prompt": prompt, "n_predict": max_tokens, "id_slot": slot,
                    "cache_prompt": True, "stream": True, "temperature": self.temperature}
         out, finished, prefill, n, first = [], False, 0, 0, None
-        t0 = time.monotonic()
+        t_sent = time.monotonic()
         with self._post("/completion", payload) as r:
             for line in r:
                 if stop_flag.is_set():
@@ -209,7 +209,7 @@ class LlamaServerBackend:
                 d = json.loads(line[6:])
                 if d.get("content"):
                     if first is None:
-                        first = time.monotonic() - t0
+                        first = time.monotonic() - t_sent
                     out.append(d["content"])
                     n += 1
                 if d.get("stop"):
@@ -372,14 +372,14 @@ class SideThought:
 
     async def _run_rule_test(self, rule: Rule, cancel) -> bool:
         """Re-answer thumbs-up questions with the rule switched on.
-        Rule is rejected if any previously good answer now fails the checker.
+        Rule is rejected if any previously liked answer now fails the checker.
         Without an external checker the rule stays on probation (no self-grading)."""
-        good = [e for e in self.history if e["rating"] > 0]
-        if self.checker is None or not good:
+        liked = [e for e in self.history if e["rating"] > 0]
+        if self.checker is None or not liked:
             rule.status = "probation"
             return True
         harmed = 0
-        for e in good:  # the user's table never sees a rule under test
+        for e in liked:  # the user's table never sees a rule under test
             res = await self.b.generate(BACKGROUND_SLOT, self._system(rule), e["q"], self.answer_tokens, cancel)
             if not res.finished:
                 return False  # interrupted, whole test is retried later
@@ -403,9 +403,9 @@ class SideThought:
     async def _work_step(self, t: Revisit) -> bool:
         """Advance revisit t by one chunk. Returns False if interrupted."""
         name = STEPS[t.step]
-        base = PROMPTS[name].format(q=t.question, a=t.answer, fb=t.feedback, **{
+        step_prompt = PROMPTS[name].format(q=t.question, a=t.answer, fb=t.feedback, **{
             k: v for k, v in t.results.items() if isinstance(v, str)})
-        res = await self.b.generate(BACKGROUND_SLOT, None, base, self.chunk_tokens,
+        res = await self.b.generate(BACKGROUND_SLOT, None, step_prompt, self.chunk_tokens,
                                     self.user_busy if self.preempt else None, resume=t.partial)
         t.chunks += 1
         if t.partial:
@@ -463,11 +463,11 @@ class SideThought:
                 if await self._run_rule_test(tests[0], self.user_busy):
                     self._rule_tests.remove(tests[0])
                 continue
-            todo = [t for t in self.revisits if t.status in ("open", "working")]
-            if not todo:
+            waiting = [t for t in self.revisits if t.status in ("open", "working")]
+            if not waiting:
                 await asyncio.sleep(0.05)
                 continue
-            t = todo[0]
+            t = waiting[0]
             t.status = "working"
             await self._work_step(t)
 
@@ -496,12 +496,12 @@ class SideThought:
         self.rules = [Rule(**r) for r in state["rules"]]
         self.revisits = []
         for d in state["revisits"]:
-            rule_idx = d["results"].pop("rule_index", None)
+            rule_pos = d["results"].pop("rule_index", None)
             t = Revisit(**d)
             if t.status == "working":
                 t.status = "open"
-            if rule_idx is not None:
-                t.results["rule_obj"] = self.rules[rule_idx]
+            if rule_pos is not None:
+                t.results["rule_obj"] = self.rules[rule_pos]
             self.revisits.append(t)
         self._rule_tests = [r for r in self.rules if r.status == "testing"]
 
