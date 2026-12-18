@@ -11,7 +11,7 @@ Stand: 8. Dezember 2026
 | Thema | Stand |
 | --- | --- |
 | Größere Auswertung mit mehr Aufgaben und mehr Fehlern als im ersten Lauf (1 Fehler in 10 Aufgaben) | geplant |
-| Erfahrungen aus [Anima](https://github.com/eltkeyyy/anima), das eine erweiterte Fassung desselben Aufbaus nutzt | erster Praxistest dort erfolgt; Befunde unten |
+| Erfahrungen aus [Anima](https://github.com/Lukas-Kotsivos/anima), das eine erweiterte Fassung desselben Aufbaus nutzt | erster Praxistest dort erfolgt; Befunde unten |
 
 ## Probleme und Lösungen
 

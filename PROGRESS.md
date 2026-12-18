@@ -11,7 +11,7 @@ Last updated: 8 December 2026
 | Topic | State |
 | --- | --- |
 | Larger evaluation with more tasks and more errors than the first run (1 error in 10 tasks) | planned |
-| Experience from [Anima](https://github.com/eltkeyyy/anima), which uses an extended version of the same design | first live test there done; findings listed below |
+| Experience from [Anima](https://github.com/Lukas-Kotsivos/anima), which uses an extended version of the same design | first live test there done; findings listed below |
 
 ## Problems and solutions
 

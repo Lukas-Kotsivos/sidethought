@@ -18,7 +18,7 @@ Reines Python ohne zusätzliche Pakete.
 
 ## Herkunft
 
-sidethought ist aus der Arbeit an [Anima](https://github.com/eltkeyyy/anima)
+sidethought ist aus der Arbeit an [Anima](https://github.com/Lukas-Kotsivos/anima)
 entstanden, einem Projekt für eine lokale KI-Begleiterin. Anima hält mehrere
 Arbeitsplätze ("Tische") auf einem Modell: Das Gespräch hat immer Vorrang,
 Arbeit im Hintergrund läuft in den Pausen und hört sofort und ohne Verlust auf,
@@ -115,7 +115,7 @@ Einzelheiten, Beobachtungen und Grenzen stehen in der [englischen Fassung](READM
 
 ## Lizenz und Nutzung
 
-sidethought ist ein Schwesterprojekt von [Anima](https://github.com/eltkeyyy/anima). Es darf von Privatpersonen und für die Forschung frei genutzt werden, aber nicht, um damit Geld zu verdienen.
+sidethought ist ein Schwesterprojekt von [Anima](https://github.com/Lukas-Kotsivos/anima). Es darf von Privatpersonen und für die Forschung frei genutzt werden, aber nicht, um damit Geld zu verdienen.
 
 - Erlaubt: Code nutzen, untersuchen und verändern, darauf aufbauen und mitbauen, für private Zwecke, Bildung und Forschung, auch an Hochschulen, öffentlichen Forschungseinrichtungen und in gemeinnützigen Organisationen.
 - Nicht erlaubt: kommerzielle Nutzung, etwa Verkauf, bezahlte Dienste oder Einsatz in Produkten von Unternehmen.
