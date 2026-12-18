@@ -18,7 +18,7 @@ Pure Python, no dependencies.
 
 ## Origin
 
-sidethought came out of the work on [Anima](https://github.com/eltkeyyy/anima), a
+sidethought came out of the work on [Anima](https://github.com/Lukas-Kotsivos/anima), a
 local AI companion project. Anima keeps several working contexts ("tables") on
 one model: the conversation always comes first, background work runs in the
 pauses and stops instantly and without loss when the user writes. sidethought
@@ -228,7 +228,7 @@ running server).
 
 ## License and use
 
-sidethought is a sister project of [Anima](https://github.com/eltkeyyy/anima). It may be used freely by private individuals and for research, but not to make money.
+sidethought is a sister project of [Anima](https://github.com/Lukas-Kotsivos/anima). It may be used freely by private individuals and for research, but not to make money.
 
 - Allowed: using, studying and changing the code, building on it and contributing, for private, educational and research purposes, including at universities, public research institutions and non-profit organisations.
 - Not allowed: commercial use, such as selling, paid services or use in a company's products.
